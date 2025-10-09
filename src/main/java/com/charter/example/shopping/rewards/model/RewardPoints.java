@@ -5,6 +5,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.MapKeyColumn;
@@ -21,10 +22,10 @@ import java.util.Map;
 @NoArgsConstructor
 public class RewardPoints {
     @Id
-    @GeneratedValue
-    private Long Id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String name;
-    private int totalPoints;
+    private Integer totalPoints;
 
     @ElementCollection
     @CollectionTable(
@@ -34,7 +35,6 @@ public class RewardPoints {
     @MapKeyColumn(name = "month")
     @Column(name = "points")
     private Map<String, Integer> monthlyPoints;
-    @OneToOne
-    @JoinColumn(name = "customer_id")
+    @OneToOne(mappedBy = "rewardPoints")
     private Customer customer;
 }

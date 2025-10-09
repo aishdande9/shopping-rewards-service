@@ -5,7 +5,11 @@ import com.charter.example.shopping.rewards.model.RewardPoints;
 import com.charter.example.shopping.rewards.model.Transaction;
 import com.charter.example.shopping.rewards.service.CustomerService;
 import com.charter.example.shopping.rewards.service.RewardService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,33 +29,50 @@ public class CustomerController {
     private RewardService rewardService;
 
     @PostMapping("/add")
-    public Customer addCustomerDetails(@RequestBody Customer customer) {
-        return customerService.addCustomerDetails(customer);
+    public ResponseEntity<Customer> addCustomerDetails(@Valid @RequestBody Customer customer) {
+        Customer saveCustomer = customerService.addCustomerDetails(customer);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saveCustomer);
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<Customer>> getAllCustomerDetails() {
+        List<Customer> customerList = customerService.getAllCustomerDetails();
+        return ResponseEntity.ok(customerList);
     }
 
     @GetMapping("/{id}")
-    public Optional<Customer> getCustomerById(@PathVariable long id) {
-        return customerService.getCustomerById(id);
+    public ResponseEntity<?> getCustomerById(@PathVariable long id) {
+        Optional<Customer> customerId = customerService.getCustomerById(id);
+        if (customerId.isPresent()) {
+            return ResponseEntity.ok(customerId.get());
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("customer not found with :" + customerId);
     }
 
     @PostMapping("/transaction")
-    public Transaction addTransactionDetails(@RequestBody Transaction transaction) {
-        return customerService.addCustomerTransaction(transaction);
+    public ResponseEntity<Transaction> addTransactionDetails(@Valid @RequestBody Transaction transaction) {
+        Transaction transaction1 = customerService.addCustomerTransaction(transaction);
+        return ResponseEntity.status(HttpStatus.CREATED).body(transaction1);
     }
 
     @GetMapping("/rewards/{id}")
-    public RewardPoints getCustomerRewardsById(@PathVariable Long id) {
+    public ResponseEntity<RewardPoints> getCustomerRewardsById(@PathVariable long id) {
         Customer customer = customerService.getCustomerById(id).orElseThrow(() -> new RuntimeException("No customer found !!"));
 
-        return rewardService.calculateRewardPointsForEachCustomer(customer);
+        return ResponseEntity.ok(rewardService.calculateRewardPointsForEachCustomer(customer));
 
 
     }
 
     @GetMapping("/transaction/{id}")
-    public List<Transaction> getCustomerTransactionsById(@PathVariable long id) {
-        return customerService.getCustomerTransactions(id);
+    public ResponseEntity<List<Transaction>> getCustomerTransactionsById(@PathVariable long id) {
+        return ResponseEntity.ok(customerService.getCustomerTransactions(id));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCustomerById(@PathVariable long id) {
+        customerService.deleteCustomerById(id);
+        return ResponseEntity.noContent().build();
+    }
 }
 

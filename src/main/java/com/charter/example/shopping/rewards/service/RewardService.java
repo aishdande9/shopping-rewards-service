@@ -21,14 +21,14 @@ public class RewardService {
     @Autowired
     private TransactionRepository transactionRepository;
 
-    public int calculateCustomerReward(int amount) {
+    public int calculateCustomerReward(double amount) {
         int points = 0;
         if (amount > 100) {
 
-            points += (amount - 100) * 2;
+            points += (int) ((amount - 100) * 2);
             points += 50;
         } else if (amount > 50) {
-            points += (amount - 50);
+            points += (int) (amount - 50);
 
         }
 
@@ -66,6 +66,8 @@ public class RewardService {
         rewardPoints.setName(customer.getName());
         rewardPoints.setMonthlyPoints(monthlyPoints);
         rewardPoints.setTotalPoints(totalPoints);
+
+        customer.setRewardPoints(rewardPoints);
 
         rewardPointsRepository.save(rewardPoints);
 
