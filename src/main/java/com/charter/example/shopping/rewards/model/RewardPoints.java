@@ -29,7 +29,7 @@ public class RewardPoints {
     @Schema(description = "Unique ID of the reward points record", example = "1", accessMode = Schema.AccessMode.READ_ONLY)
     private Long id;
 
-    @Schema(description = "Name of the reward record owner", example = "Aishwarya")
+    @Schema(description = "Name of the reward record owner", example = "Aishwarya Dande")
     private String name;
 
     @Schema(description = "Total accumulated reward points", example = "500")
